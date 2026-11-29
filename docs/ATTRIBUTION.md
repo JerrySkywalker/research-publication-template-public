@@ -1,0 +1,3 @@
+# Attribution
+
+The Lean compiled definition/statement and transitive axiom inspection pattern adapts the MIT-licensed [Research Design Lab Template synthetic StatementLock](https://github.com/JerrySkywalker/research-design-lab-template/blob/155dad2ad54de61c19d1d31547c582e738467a53/examples/formal-mathematics/src/lean/review/StatementLock.lean), copyright 2026 JerrySkywalker. The full notice is in [LICENSE](../LICENSE). The proof, toy input and publication texts in this repository are authored synthetic fixtures. The original Lean theorem, RDLT project structure and RVT knowledge authority are outside the local publication instance.

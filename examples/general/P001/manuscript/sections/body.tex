@@ -1,0 +1,21 @@
+\section{Synthetic elementary algebra}\label{sec:context}
+This paper uses conventional mathematical typography \cite{knuth1984,lamport1994}.
+\begin{definition}\label{def:double}
+For $n\in\mathbb{N}$ define $D(n)=n+n$.
+\end{definition}
+\begin{align}\label{eq:double}
+D(n) &= \RptDouble{n}.
+\end{align}
+\begin{lemma}\label{lem:increment}
+$D(n+1)=D(n)+2$.
+\end{lemma}
+\begin{proof}
+Apply associativity and commutativity to the two added units in \eqref{eq:double}.
+\end{proof}
+\begin{theorem}\label{thm:additive}
+$D(a+b)=D(a)+D(b)$.
+\end{theorem}
+\begin{proof}
+Expand both sides using Definition~\ref{def:double} and group like terms.
+\end{proof}
+See Figures~\ref{fig:three} and Table~\ref{tab:tiny}. Appendix~\ref{app:scope} notes the fixture scope.

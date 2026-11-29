@@ -1,0 +1,13 @@
+[
+  {
+    "id": "mock-output",
+    "role": "result",
+    "uri": "https://example.org/rpt-synthetic/record-only.json",
+    "version": "fixture-1.0.0",
+    "sha256": "7a56014d512620c05fb3e048a965ebdec6d03b2c53190faf8cc8595466cb1e8d",
+    "size": 38,
+    "access": "public-unavailable",
+    "limits": "Explicit unavailable mock of a Julia output. Recorded only; no Julia execution.",
+    "locator": "record-only.json"
+  }
+]

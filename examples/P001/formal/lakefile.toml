@@ -1,0 +1,6 @@
+name = "RPTProof"
+version = "1.0.0"
+defaultTargets = ["RPTProof"]
+
+[[lean_lib]]
+name = "RPTProof"

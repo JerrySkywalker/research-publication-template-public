@@ -1,0 +1,15 @@
+\section{Independent synthetic artifacts}\label{sec:context}
+We use natural-number addition and an independently computed finite table
+\cite{knuth1984}. A Lean claim and a computation claim have separate sources.
+\input{rpt-shared/neutral-symbols.tex}
+\begin{theorem}\label{thm:step}
+$\RptD(n+1)=\RptD(n)+2$ when $\RptD(n)=n+n$.
+\end{theorem}
+\begin{table}
+\centering
+\begin{tabular}{lr}
+Quantity & Value \\ \hline
+Total & 58 \\
+\end{tabular}
+\caption{Exact synthetic sum from the computation record}\label{tab:sum}
+\end{table}

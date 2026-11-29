@@ -1,0 +1,6 @@
+name = "gridNotes"
+version = "1.0.0"
+defaultTargets = ["GridNotes"]
+
+[[lean_lib]]
+name = "GridNotes"

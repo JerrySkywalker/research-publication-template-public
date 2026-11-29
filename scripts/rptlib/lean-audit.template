@@ -1,0 +1,58 @@
+/-
+Independent native lock and axiom audit based on the MIT-licensed RDLT
+synthetic StatementLock. Copyright (c) 2026 JerrySkywalker.
+See docs/ATTRIBUTION.md and LICENSE in the source template.
+-/
+import @LIB@
+import ExpectedEvidence
+import Lean
+
+open Lean Elab Command Meta
+
+run_cmd liftTermElabM do
+  let env ← getEnv
+  let accepted : List Name := @MODULES@
+  let publicRoots : List Name := @ROOTS@
+  let axiomsAllowed : List Name := @AXIOMS@
+  let locks : List (Name × Name × Bool) := @CHECKS@
+  for name in accepted do
+    unless env.header.moduleNames.contains name do
+      throwError "accepted module missing from compiled closure: {name}"
+  for name in env.header.moduleNames do
+    unless accepted.contains name || publicRoots.contains name.getRoot do
+      throwError "unapproved module in compiled closure: {name}"
+  let fromAccepted := fun name =>
+    match env.getModuleIdxFor? name with
+    | some idx => accepted.contains env.header.moduleNames[idx.toNat]!
+    | none => false
+  for (actual, expected, isDefinition) in locks do
+    unless fromAccepted actual do
+      throwError "accepted declaration missing from compiled project: {actual}"
+    let some (.defnInfo expectation) := env.find? expected
+      | throwError "independent expected definition not found: {expected}"
+    let some source := env.find? actual
+      | throwError "accepted declaration missing: {actual}"
+    if isDefinition then
+      let .defnInfo definition := source
+        | throwError "material definition missing: {actual}"
+      unless ← withTransparency .all (isDefEq definition.value expectation.value) do
+        throwError "locked definition changed: {actual}"
+    else
+      let .thmInfo theoremInfo := source
+        | throwError "reviewed theorem missing: {actual}"
+      unless ← withTransparency .all (isDefEq theoremInfo.type expectation.value) do
+        throwError "locked statement or hypotheses changed: {actual}"
+    let lockAxioms ← Lean.collectAxioms expected
+    for axiomName in lockAxioms do
+      unless axiomsAllowed.contains axiomName do
+        throwError "unapproved axiom in the independent lock {expected}: {axiomName}"
+  let exported := env.constants.toList.filterMap fun (name, _) =>
+    if fromAccepted name then some name else none
+  for name in exported do
+    let dependencies ← Lean.collectAxioms name
+    for axiomName in dependencies do
+      unless axiomsAllowed.contains axiomName do
+        throwError "unapproved transitive axiom in {name}: {axiomName}"
+    logInfo m!"RPT2-AXIOMS {name} {dependencies.toList}"
+  for (actual, _, _) in locks do
+    logInfo m!"RPT2-LOCK PASS {actual}"

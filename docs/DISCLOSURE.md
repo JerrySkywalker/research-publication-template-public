@@ -1,0 +1,7 @@
+# Local synthetic staging
+
+Use a named, trusted and authored synthetic staging root. Set SYNTHETIC-STAGING.json to {"schema":2,"scope":"authored-synthetic-only"} for schema 2. The propose command prints a non-authoritative inventory tied to exact paths, bytes, roles, modes, manifest and observed receipt. Independently inspect the intended content, exact files and metadata. For a synthetic fixture decision only, store the reviewed inventory outside staging with review value reviewed-synthetic-fixture and an explicit test_fixture_decision ID beginning synthetic-fixture-. Independently communicate its SHA-256 to the packager. A digest originating solely from the staging party has no independent review authority. Legacy schema 1 remains readable under its original contract.
+
+Select one publication and its declared shared closure. Verify the archive with separately supplied SHA-256 and extract into fresh independent local Git history. Exact approval and private provenance stay outside export. The helper rejects unsupported paths, links, modes, stale decisions, unexpected members and bounded metadata markers. Approved external records remain recorded observations, with explicit limits.
+
+Before any future real public commit, branch, PR, release or upload, obtain independent exact-content, author, rights, venue and human disclosure approvals. Use a separate fresh public history and review rendered documents and metadata. Repository access includes the Git object history. These local synthetic helpers do not grant real permission or perform public operations.

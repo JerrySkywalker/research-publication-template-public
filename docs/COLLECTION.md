@@ -1,0 +1,7 @@
+# Collection contract
+
+One UTF-8 JSON-compatible YAML manifest per publication controls identity, exact source, roles, byte sizes, SHA-256 and claims. PUBLICATIONS.md, PUBLICATION.md and CLAIMS.md are derived views. New items use schema 2. Stable IDs, publication artifact versions, manuscript venue outcomes, template and schema versions are independent. Use P001-style paper IDs and DOC for the thesis.
+
+Claims have independent revisions, manuscript labels and typed coverage. An ordinary proof can cite manuscript source. A compiled entry binds an exact declaration with an independent lock. A reproduced claim binds a method and selected work. A recorded claim carries an exact public locator, size and byte digest with truthful limits. The CLI does not fetch recorded-only sources. A thesis may refer to exact prior tag/commit/tree/bundle identities and rights without copying content.
+
+Manuscript, formal, computation, disclosure and venue are independent. Build receipts describe actual native execution. A record operation refreshes literal byte identities and invalidates stale assertions for changed content. It cannot grant authority. REVIEWED, FROZEN, disclosure approval and venue assertions require typed external human evidence recorded separately. Mechanical verification and semantic agreement remain distinct. Preserve earlier immutable tags and receipts. [Profiles](PROFILES.md) · [safe upgrade](MIGRATION.md).

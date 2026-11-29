@@ -1,0 +1,13 @@
+[
+  {
+    "id": "prior-odd-sum",
+    "role": "proof",
+    "uri": "https://github.com/JerrySkywalker/research-design-lab-template/blob/155dad2ad54de61c19d1d31547c582e738467a53/examples/formal-mathematics/src/lean/FormalExample/OddSum.lean",
+    "version": "155dad2ad54de61c19d1d31547c582e738467a53",
+    "sha256": "9363706633b05b89956518eec2be4b8ea8e6ee6c335c00b78a0dba03877bcdb1",
+    "size": 402,
+    "access": "public-recorded",
+    "limits": "Released synthetic proof reference. The referenced proof was neither executed nor fetched by this collection.",
+    "locator": "FormalExample.oddSum_eq_square"
+  }
+]
