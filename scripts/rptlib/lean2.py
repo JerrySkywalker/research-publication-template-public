@@ -1,5 +1,6 @@
 """Approved native Lean Core and Mathlib plans with independent compiled checking."""
 
+from dataclasses import dataclass
 from pathlib import Path
 import os
 import re
@@ -18,6 +19,23 @@ LOCK_FILES = {"lean-toolchain", "lakefile.toml", "lake-manifest.json", "review/E
 BASE = Path(__file__).resolve().parent
 
 
+@dataclass(frozen=True)
+class NativeProfile:
+    version: str
+    commit: str
+    lock_name: str | None = None
+    bin_env: str = "RPT_LEAN_BIN"
+    cache_env: str = "RPT_PUBLIC_LEAN_CACHE"
+
+
+NATIVE_PROFILES = {
+    "core": NativeProfile(profiles.LEAN_VERSION, profiles.LEAN_COMMIT),
+    "mathlib-4.36.0": NativeProfile(profiles.LEAN_VERSION, profiles.LEAN_COMMIT, "lean-public-lock.json"),
+    "mathlib-4.35.0": NativeProfile("4.35.0", "eb6cafb7290e8bd5f2937522d8d804f58f02bafc",
+                                    "lean-public-lock-4.35.0.json", "RPT_LEAN_435_BIN", "RPT_PUBLIC_LEAN_435_CACHE"),
+}
+
+
 def identifiers(values, what, *, dotted=False):
     regexp = contract2.DECLARATION if dotted else IDENT
     model.require(isinstance(values, list) and len(values) == len(set(values)) and
@@ -29,7 +47,8 @@ def spec(plan):
     model.keys(plan, {"package", "library", "public", "modules", "claims", "definitions", "axioms"}, "formal plan")
     for field in ("package", "library"):
         model.require(isinstance(plan[field], str) and IDENT.fullmatch(plan[field]), f"invalid Lake {field}")
-    model.require(plan["public"] in {"core", "mathlib-4.36.0"}, "unknown or unreviewed Lean dependency family")
+    model.require(isinstance(plan["public"], str) and plan["public"] in NATIVE_PROFILES,
+                  "unknown or unreviewed Lean dependency family")
     lib = plan["library"]
     model.require(lib not in PUBLIC_ROOTS + MATHLIB_ROOTS + ["ExpectedEvidence", "Drafts", "Challenges"],
                   "library collides with reserved module root")
@@ -58,12 +77,14 @@ def spec(plan):
 
 def lock(plan, read):
     spec(plan)
-    model.require(read("lean-toolchain") == b"leanprover/lean4:v4.36.0\n", "unqualified Lean toolchain")
+    native = NATIVE_PROFILES[plan["public"]]
+    model.require(read("lean-toolchain") == f"leanprover/lean4:v{native.version}\n".encode("ascii"),
+                  "unqualified Lean toolchain")
     package, lib = plan["package"], plan["library"]
     cfg = {"name": package, "version": "1.0.0", "defaultTargets": [lib], "lean_lib": [{"name": lib}]}
     pinned = []
-    if plan["public"] == "mathlib-4.36.0":
-        pinned = model.decode((BASE / "lean-public-lock.json").read_bytes())
+    if native.lock_name:
+        pinned = model.decode((BASE / native.lock_name).read_bytes())
         first = pinned[0]
         cfg["require"] = [{"name": first["name"], "scope": first["scope"], "git": first["url"], "rev": first["rev"]}]
     model.require(tomllib.loads(read("lakefile.toml").decode("utf-8")) == cfg, "unapproved Lake configuration or root dependencies")
@@ -142,11 +163,20 @@ def audit_source(plan, pinned):
 def build(root, prefix, m, work, log):
     plan = m["plans"]["formal"]
     files, pinned = files_for(root, prefix, m)
+    native = NATIVE_PROFILES[plan["public"]]
     cwd = work / "formal"
     for name, data in files.items():
         model.put(cwd, name, data)
+    bin_dir = os.getenv(native.bin_env)
+    if native.bin_env != "RPT_LEAN_BIN":
+        model.require(bin_dir, f"declared native Lean binary directory unavailable: {native.bin_env}")
+    lean, lake = (profiles.program(tool, bin_dir) for tool in ("lean", "lake"))
+    version = profiles.run([lean, "--version"], cwd, log, "lean-version").strip()
+    lake_version = profiles.run([lake, "--version"], cwd, log, "lake-version").strip()
+    model.require(native.commit in version and f"version {native.version}" in version and
+                  f"Lean version {native.version}" in lake_version, "unqualified effective native Lean or Lake")
     if pinned:
-        configured = os.getenv("RPT_PUBLIC_LEAN_CACHE")
+        configured = os.getenv(native.cache_env)
         model.require(configured, "declared public native Mathlib cache unavailable")
         pool = Path(configured).absolute()
         verify_deps(pool, pinned, log, "public-cache")
@@ -156,12 +186,6 @@ def build(root, prefix, m, work, log):
             name = row["name"]
             shutil.copytree(pool / name, destination / name, symlinks=True)
         verify_deps(destination, pinned, log, "materialized-pre")
-    bin_dir = os.getenv("RPT_LEAN_BIN")
-    lean, lake = (profiles.program(tool, bin_dir) for tool in ("lean", "lake"))
-    version = profiles.run([lean, "--version"], cwd, log, "lean-version").strip()
-    lake_version = profiles.run([lake, "--version"], cwd, log, "lake-version").strip()
-    model.require(profiles.LEAN_COMMIT in version and f"version {profiles.LEAN_VERSION}" in version and
-                  f"Lean version {profiles.LEAN_VERSION}" in lake_version, "unqualified effective native Lean or Lake")
     profiles.run([lake, "build"], cwd, log, "lake-build", timeout=900)
     effective = profiles.run([lake, "env", "lean", "--version"], cwd, log, "effective-lean-version").strip()
     model.require(effective == version, "Lake selected a different native Lean toolchain")

@@ -1,0 +1,50 @@
+\section{Additive pairs}
+\begin{definition}\label{def:total}
+For integers \(a,b\), let \(\pairtotal(a,b)=a+b\).
+\end{definition}
+
+\begin{lemma}\label{lem:add}
+The totals of \((a,b)\) and \((b,a)\) agree.
+\end{lemma}
+\begin{proof}
+Commutativity gives \(a+b=b+a\).
+\end{proof}
+
+\begin{theorem}\label{thm:sample}
+The total of \(\examplepair\) is unchanged by reversing its entries.
+\end{theorem}
+\begin{proof}
+Apply Lemma~\ref{lem:add} to the entries in Definition~\ref{def:total}.
+\end{proof}
+
+For \(\examplepair\), the total is
+\begin{equation}\label{eq:total}
+  \pairtotal(2,3)=5.
+\end{equation}
+Table~\ref{tab:pair} records the values in \eqref{eq:total}.
+Figure~\ref{fig:fixture} uses the collection's neutral test image.
+The citation exercises BibTeX~\cite{knuth1984}.
+
+\begin{table}
+\centering
+\begin{tabular}{ccr}
+\toprule
+Left & Right & Total\\
+\midrule
+2 & 3 & 5\\
+3 & 2 & 5\\
+\bottomrule
+\end{tabular}
+\caption{Two orders of the same pair.}
+\label{tab:pair}
+\end{table}
+\begin{figure}
+\centering
+\includegraphics[width=18mm]{figures/neutral.png}
+\caption{An authored synthetic figure.}
+\label{fig:fixture}
+\end{figure}
+
+\appendix
+\section{Notation}\label{sec:notation}
+The order of entries is fixed when writing an ordered pair.
