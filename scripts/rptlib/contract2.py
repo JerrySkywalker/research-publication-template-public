@@ -6,8 +6,8 @@ from urllib.parse import urlsplit
 
 from . import model
 
-VERSION = "0.1.0"
-SUPPORTED_VERSIONS = ("0.1.0-rc.2", VERSION)
+VERSION = "0.1.1"
+SUPPORTED_VERSIONS = ("0.1.0-rc.2", "0.1.0", VERSION)
 STATES = {
     "manuscript": {"DRAFT", "REVIEWED", "FROZEN"},
     "formal": {"NOT_APPLICABLE", "PARTIAL", "VERIFIED", "BLOCKED"},

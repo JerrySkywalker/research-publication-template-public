@@ -9,6 +9,9 @@ import zlib
 from . import model, profiles
 
 COMMON = {"amsmath", "amssymb", "amsthm", "graphicx", "booktabs", "hyperref"}
+BUILTIN_CLASSES = {"article", "report", "amsart"}
+AMSART_OPTIONS = {"10pt", "11pt", "12pt", "reqno", "leqno", "letterpaper", "a4paper"}
+AMSART_FORWARD_OPTIONS = re.compile(r"\\PassOptionsToClass\s*\{[^{}]*\}\s*\{\s*amsart\s*\}")
 BASE = {"main.tex", "preamble.tex", "references.bib", "sections/body.tex"}
 FIGURES = {".png", ".jpg", ".jpeg", ".pdf"}
 TEX_WRITES = re.compile(r"\\(?:write18|openin|openout|read|directlua|latelua|immediate|csname|inputlineno|scantokens)\b")
@@ -104,9 +107,9 @@ def approved(plan, files, m):
     model.require(isinstance(plan["class"], str) and CLASS.fullmatch(plan["class"]), "invalid TeX class declaration")
     local_classes = {p.removesuffix(".cls") for p in files if p.endswith(".cls") and "/" not in p}
     local_styles = {p.removesuffix(".sty") for p in files if p.endswith(".sty") and "/" not in p}
-    bib_styles = {"plain", "abbrv", "unsrt", "alpha"} | {
+    bib_styles = {"plain", "abbrv", "unsrt", "alpha", "amsplain"} | {
         p.removesuffix(".bst") for p in files if p.endswith(".bst") and "/" not in p}
-    model.require(plan["class"] in {"article", "report"} | local_classes, "unapproved document class")
+    model.require(plan["class"] in BUILTIN_CLASSES | local_classes, "unapproved document class")
     model.require(isinstance(plan["packages"], list) and len(set(plan["packages"])) == len(plan["packages"]) and
                   set(plan["packages"]) <= COMMON | local_styles, "unapproved LaTeX package or style")
     model.require(plan["bib_style"] in bib_styles, "unapproved bibliography style")
@@ -128,15 +131,20 @@ def validate(root, prefix, m):
             continue
         content = profiles.clean_tex(data)
         model.require(not TEX_WRITES.search(content), f"unsupported executable TeX construct: {name}")
+        model.require(not AMSART_FORWARD_OPTIONS.search(content), f"undeclared forwarded amsart options: {name}")
         deps = DEP.findall(content)
         model.require(len(deps) == len(DEP_START.findall(content)), f"unsupported indirect TeX dependency: {name}")
         for kind, options, value in deps:
             model.require(not options or re.fullmatch(r"[A-Za-z0-9 .,/=%_-]+", options), f"unsafe TeX options: {name}")
+            if kind in {"documentclass", "LoadClass"} and value == "amsart" and options:
+                chosen = [option.strip() for option in options.split(",")]
+                model.require(len(chosen) == len(set(chosen)) and set(chosen) <= AMSART_OPTIONS,
+                              "unqualified amsart class option")
             if kind == "documentclass":
                 model.require(name == "main.tex", "document class outside main manuscript")
                 classes.append(value)
             elif kind == "LoadClass":
-                model.require(name.removesuffix(".cls") in local_classes and value in {"article", "report"},
+                model.require(name.removesuffix(".cls") in local_classes and value in BUILTIN_CLASSES,
                               "local class inherits an unreviewed class")
             elif kind in {"usepackage", "RequirePackage"}:
                 names = {item.strip() for item in value.split(",")}
